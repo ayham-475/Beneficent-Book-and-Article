@@ -1,151 +1,499 @@
-```markdown
-# Wahat Al-Fikr (واحة الفكر) — Online Bookstore & Digital Publishing Platform
+# 📚 Beneficent — Book & Article Marketplace
 
-**Wahat Al-Fikr** is a full-stack digital publishing and e-commerce platform built for readers (`B2C`), independent authors, and publishing houses. It combines catalog discovery across books and articles, direct digital/physical purchasing, author self-publishing workflows, community reviews and ratings, author royalty/earnings tracking, and a strict Third Normal Form (`3NF`) relational database architecture.
+<p align="center">
+  <strong>A Digital Marketplace for Books, Articles, and Knowledge Sharing</strong>
+  <br />
+  Discover. Create. Publish. Sell. Read.
+</p>
 
----
+<p align="center">
+  <img src="https://img.shields.io/badge/Frontend-React-61DAFB?style=for-the-badge&logo=react&logoColor=black" alt="React" />
+  <img src="https://img.shields.io/badge/Build-Vite-646CFF?style=for-the-badge&logo=vite&logoColor=white" alt="Vite" />
+  <img src="https://img.shields.io/badge/Backend-Django-092E20?style=for-the-badge&logo=django&logoColor=white" alt="Django" />
+  <img src="https://img.shields.io/badge/API-Django_REST_Framework-red?style=for-the-badge&logo=django&logoColor=white" alt="DRF" />
+  <img src="https://img.shields.io/badge/Database-PostgreSQL-4169E1?style=for-the-badge&logo=postgresql&logoColor=white" alt="PostgreSQL" />
+  <img src="https://img.shields.io/badge/Deployment-Vercel-black?style=for-the-badge&logo=vercel&logoColor=white" alt="Vercel" />
+</p>
 
-## 1. Current State & What Has Been Built
-
-The core backend, relational database schema, and primary storefront/publishing workflows are functional, with ongoing enhancements to reader engagement and editorial moderation tools.
-
-### Completed & Developed So Far
-- **Core Database & Connection Layer (`config/database.php`):**
-  - Centralized Oracle Database (`OCI8` / `PDO_OCI`) connection handler with prepared statements, transaction commits/rollbacks for order processing, and UTF-8 (`AL32UTF8`) encoding support for bilingual Arabic and English content.
-  - Designed around strict `3NF` normalization principles to eliminate insertion, update, and deletion anomalies across multi-author works, editions, and order line items.
-- **Auth & Role-Based Session Engine (`includes/auth.php`):**
-  - Session lifecycle management handling user registration, secure password hashing, role resolution (`guest`, `reader`, `author`, `admin`), account status enforcement, and route protection guards.
-- **Author & Publisher Workspace (`author/`):**
-  - **Manuscript & Book Submission (`author/publish.php`):** Workflow for uploading book/article metadata, cover artwork, pricing, ISBN/edition details, and sample previews, routed through editorial review before public listing.
-  - **Sales & Royalty Ledger (`author/earnings.php`):** Tracks per-title unit sales, platform commission splits, net author earnings, and withdrawal/payout history.
-- **Reader Storefront & Library (`store/` & `reader/`):**
-  - **Catalog & Discovery (`index.php`, `browse.php`):** Search and filtering by category, author, publication type (Book vs. Article), language, and rating, paired with interactive reviews and star ratings.
-  - **Cart, Checkout & My Library (`cart.php`, `checkout.php`, `reader/library.php`):** Order booking pipeline that validates item availability, records atomic order transactions, grants immediate digital access in the buyer's personal library, and tracks physical order fulfillment statuses.
-
-### Next Up on the Roadmap
-- **Editorial Moderation Queue (`admin/reviews.php`):** Streamlined dashboard for administrators to approve/reject pending book and article submissions and moderate user-submitted reviews.
-- **Advanced Recommendation & Reading Lists:** Curated reading lists, wishlist synchronization, and category-based recommendations driven by user purchase and rating history.
-- **RESTful API Layer (`api/v1/`):** Exposing JSON endpoints to support future mobile client integration alongside the web storefront.
+<p align="center">
+  <a href="#-overview">Overview</a> •
+  <a href="#-features">Features</a> •
+  <a href="#-architecture">Architecture</a> •
+  <a href="#-technology-stack">Tech Stack</a> •
+  <a href="#-getting-started">Getting Started</a>
+</p>
 
 ---
 
-## 2. Project Folder Structure (Target & Active Layout)
+## 🌟 Overview
+
+**Beneficent** is a digital marketplace designed to connect content creators, authors, and readers through a unified platform for publishing, discovering, purchasing, and accessing digital books and articles.
+
+The platform provides creators with an opportunity to monetize their knowledge and written content, while giving readers convenient access to valuable digital resources in one place.
+
+Unlike traditional online bookstores, Beneficent brings together two essential sides of the digital publishing ecosystem:
+
+- **Content Creators:** Publish and manage digital books and articles and earn revenue from their content.
+- **Readers & Buyers:** Explore available content, purchase books and articles, and access their purchased materials.
+
+The platform also incorporates a wallet-oriented financial structure to support creator earnings and track financial transactions.
+
+### 🎯 Project Vision
+
+To build an accessible digital marketplace that encourages knowledge sharing, supports independent creators, and makes valuable written content easier to discover and purchase.
+
+### 💡 The Problem We Address
+
+Digital content creators often face challenges when trying to distribute and monetize their work. Readers, meanwhile, may struggle to discover useful content and access it through a convenient purchasing experience.
+
+Beneficent aims to address these challenges by providing a centralized digital marketplace where publishing, content discovery, purchasing, and creator earnings are brought together.
+
+---
+
+## ✨ Features
+
+Beneficent is organized around three primary areas of functionality.
+
+### 👤 User & Account Management
+
+- User registration and authentication.
+- User profile management.
+- Personal information and profile customization.
+- Creator profile information.
+- Payout method and payout details management.
+
+### 📖 Content Marketplace
+
+- Browse available books and articles.
+- Discover published digital content.
+- View content details and descriptions.
+- Separate support for books and articles.
+- Book-specific information management.
+- Article-specific information management.
+- Creator content management.
+- Content purchasing functionality.
+- Access to purchased content.
+
+### 💰 Wallet & Financial Management
+
+The platform incorporates a structured financial model designed to manage creator earnings and platform transactions.
+
+Its financial domain includes:
+
+- Individual user wallets.
+- Wallet transaction records.
+- Platform wallet management.
+- Platform transaction records.
+- Tracking financial activities.
+- Separation between user balances and platform financial records.
+
+### 🛠️ Platform Management
+
+The backend provides the foundation for managing users, profiles, content, purchases, and financial records through structured application models and REST APIs.
+
+---
+
+## 🏗️ System Architecture
+
+Beneficent follows a decoupled client-server architecture, separating the frontend application from the backend services.
+
+This separation allows each layer to evolve independently while communicating through RESTful APIs.
+
+```mermaid
+flowchart TD
+    A["Users"] --> B["React Frontend"]
+    B --> C["REST API"]
+    C --> D["Django Backend"]
+    D --> E["Authentication & Authorization"]
+    D --> F["Business Logic"]
+    D --> G["Content Management"]
+    D --> H["Purchase Management"]
+    D --> I["Wallet Management"]
+    E --> J[("PostgreSQL Database")]
+    F --> J
+    G --> J
+    H --> J
+    I --> J
+```
+
+### Architecture Components
+
+| Component | Responsibility |
+|---|---|
+| Frontend | User interface and client-side interactions |
+| REST API | Communication between frontend and backend |
+| Django Backend | Application logic and business operations |
+| PostgreSQL | Persistent application data storage |
+| Supabase | Managed PostgreSQL database hosting |
+| Vercel | Application deployment and hosting |
+
+### Application Workflow
+
+1. Users interact with the platform through the React frontend.
+2. The frontend communicates with the backend through HTTP requests.
+3. Django processes requests and applies application business rules.
+4. The backend reads and updates the PostgreSQL database.
+5. API responses are returned to the frontend.
+6. The frontend updates the interface based on the received data.
+
+---
+
+## 🧰 Technology Stack
+
+The project uses a modern technology stack selected to support maintainability, scalability, and separation of concerns.
+
+### Frontend
+
+| Technology | Purpose |
+|---|---|
+| React | Component-based user interface development |
+| Vite | Frontend development server and build tooling |
+| JavaScript | Application programming language |
+| CSS | Interface styling |
+
+### Backend
+
+| Technology | Purpose |
+|---|---|
+| Python | Backend programming language |
+| Django | Backend web framework |
+| Django REST Framework | REST API development |
+| dj-database-url | Database URL configuration |
+
+### Database & Infrastructure
+
+| Technology | Purpose |
+|---|---|
+| PostgreSQL | Relational database |
+| Supabase | Managed PostgreSQL hosting |
+| Docker | Local database development environment |
+| Vercel | Deployment and hosting |
+| Git & GitHub | Version control and source code management |
+
+---
+
+## 🗄️ Database Design
+
+Beneficent uses PostgreSQL as its primary relational database.
+
+The database is designed around the platform's main business domains.
+
+### Core Data Domains
+
+| Domain | Description |
+|---|---|
+| Users | User accounts and authentication information |
+| Profiles | User and creator profile information |
+| Content | Published books and articles |
+| Book Details | Information specific to books |
+| Article Details | Information specific to articles |
+| Purchases | Records of content purchases |
+| Wallets | Individual user wallet balances |
+| Wallet Transactions | Records of wallet activities |
+| Platform Wallet | Platform-level financial balance |
+| Platform Transactions | Platform financial transaction records |
+
+### Financial Data Structure
+
+The financial architecture separates individual wallet activity from platform-level financial activity.
+
+```mermaid
+flowchart TD
+    A["Financial Management"] --> B["User Wallets"]
+    A --> C["Platform Wallet"]
+    B --> D["Wallet Transactions"]
+    C --> E["Platform Transactions"]
+    D --> F["Financial Records"]
+    E --> F
+```
+
+This separation provides a foundation for tracking financial operations and maintaining clearer financial records.
+
+---
+
+## 📁 Project Structure
+
+The project follows a separated frontend/backend structure.
 
 ```text
-├── .env                                        # Local database credentials & app config (gitignored)
-├── .env.example                                # Template environment variables
-├── database/
-│   ├── schema_3nf.sql                          # Oracle DDL scripts (tables, constraints, sequences, triggers)
-│   └── seed_data.sql                           # Sample categories, authors, books, and articles
-├── config/
-│   └── database.php                            # Oracle DB connection & transaction helpers
-├── includes/
-│   ├── auth.php                                # Session management & role-based access control
-│   ├── functions.php                           # Validation, sanitization, and formatting helpers
-│   ├── header.php                              # Adaptive navigation header (Guest / Reader / Author)
-│   └── footer.php                              # Shared footer & scripts
-├── public/
-│   ├── assets/                                 # CSS, JS, and UI icons
-│   └── uploads/                                # Book covers & downloadable digital files
-├── store/
-│   ├── index.php                               # Public landing page & featured publications
-│   ├── browse.php                              # Catalog search & category filtering
-│   ├── details.php                             # Single book/article view, preview & reviews
-│   ├── cart.php                                # Shopping cart management
-│   └── checkout.php                            # Order confirmation & booking flow
-├── reader/
-│   ├── library.php                             # Purchased digital books & articles
-│   └── orders.php                              # Order history & status tracking
-├── author/
-│   ├── dashboard.php                           # Author overview & publication stats
-│   ├── publish.php                             # Submit new book or article
-│   └── earnings.php                            # Sales breakdown & royalty balance
-└── admin/
-    └── moderate.php                            # Content approval & user management
-
+beneficent-book-and-article/
+│
+├── frontend/
+│   ├── public/
+│   ├── src/
+│   │   ├── assets/
+│   │   ├── components/
+│   │   ├── pages/
+│   │   ├── hooks/
+│   │   ├── services/
+│   │   ├── context/
+│   │   ├── utils/
+│   │   ├── App.jsx
+│   │   └── main.jsx
+│   │
+│   ├── package.json
+│   └── vite.config.js
+│
+├── backend/
+│   ├── core/
+│   ├── plateform_backend/
+│   ├── api/
+│   ├── manage.py
+│   └── requirements.txt
+│
+└── README.md
 ```
 
----
-
-## 3. Database & Domain Architecture (5 Core Pillars)
-
-The platform data model is engineered in strict **Third Normal Form (3NF)** across **5 interconnected domains**:
-
-| Domain | Core Tables | Architectural & Business Role |
-| --- | --- | --- |
-| **1. Identity & Roles** | `users`, `roles`, `user_roles`, `author_profiles` | Separates core authentication credentials from role assignments (`reader`, `author`, `admin`) and extended author biographies/payout details. |
-| **2. Publications & Taxonomy** | `categories`, `publications`, `publication_editions`, `publication_authors`, `tags`, `publication_tags` | Distinguishes abstract works (`publications`—books or articles) from specific formats/editions (`digital`, `print`), resolving many-to-many author and tag relationships cleanly. |
-| **3. Reader Engagement** | `reviews`, `wishlists`, `reading_progress` | Stores verified user ratings and comments, saved wishlists, and bookmark/progress tracking without duplicating publication metadata. |
-| **4. Orders & Fulfillment** | `carts`, `cart_items`, `orders`, `order_items`, `library_access` | Captures point-in-time unit prices on `order_items`, records order booking status, and unlocks persistent digital access rights upon completion. |
-| **5. Author Royalties & Ledger** | `author_wallets`, `royalty_transactions`, `payout_requests` | Calculates platform vs. author revenue shares per completed order item and maintains an auditable ledger of balances and payouts. |
+*Note: This is a conceptual overview of the project organization. Actual directory names and files may differ between repository versions.*
 
 ---
 
-## 4. Environment Variables
+## 🚀 Getting Started
 
-Create a `.env` file in the project root:
+Follow these instructions to set up the project in your local development environment.
+
+### Prerequisites
+
+Make sure you have the following installed:
+
+- [Node.js](https://nodejs.org/)
+- npm
+- [Python](https://www.python.org/)
+- PostgreSQL or access to a Supabase PostgreSQL database
+- Git
+
+### 1. Clone the Repository
+
+```bash
+git clone YOUR_REPOSITORY_URL
+```
+
+Navigate to the project directory:
+
+```bash
+cd beneficent-book-and-article
+```
+
+### 2. Backend Setup
+
+Navigate to the backend directory:
+
+```bash
+cd backend
+```
+
+Create a Python virtual environment:
+
+```bash
+python -m venv venv
+```
+
+Activate the environment on Windows:
+
+```bash
+venv\Scripts\activate
+```
+
+Install the backend dependencies:
+
+```bash
+pip install -r requirements.txt
+```
+
+### 3. Configure Environment Variables
+
+Create a `.env` file in the backend directory.
+
+Example:
 
 ```env
-# Oracle Database Configuration
-DB_HOST=localhost
-DB_PORT=1521
-DB_SERVICE_NAME=XEPDB1
-DB_USERNAME=bookstore_user
-DB_PASSWORD=your_secure_password
-DB_CHARSET=AL32UTF8
+DJANGO_SECRET_KEY=your-secret-key
+DEBUG=True
+ALLOWED_HOSTS=localhost,127.0.0.1
 
-# Application Settings
-APP_NAME="واحة الفكر | Wahat Al-Fikr"
-APP_URL=http://localhost/online-bookstore
-APP_ENV=local
-
+DATABASE_URL=your-postgresql-connection-url
 ```
 
-* **Restart after edits:** Restart Apache/PHP (`XAMPP` or PHP built-in server) after modifying `.env` or `php.ini` extensions.
-* **Oracle Extension:** Ensure `extension=oci8_19` or `extension=pdo_oci` is enabled in your `php.ini` file.
+**Important:**
+
+- Never commit `.env` files or database credentials to GitHub.
+- Use a strong, unique Django secret key.
+- Set `DEBUG=False` in production.
+- Configure `ALLOWED_HOSTS` according to your deployment domain.
+- URL-encode special characters in database credentials when necessary.
+
+### 4. Database Migrations
+
+Run:
+
+```bash
+python manage.py migrate
+```
+
+Create an administrator account:
+
+```bash
+python manage.py createsuperuser
+```
+
+### 5. Start the Backend Server
+
+```bash
+python manage.py runserver
+```
+
+The local backend will be available at:
+
+```text
+http://127.0.0.1:8000/
+```
+
+### 6. Frontend Setup
+
+Open another terminal and navigate to the frontend directory:
+
+```bash
+cd frontend
+```
+
+Install dependencies:
+
+```bash
+npm install
+```
+
+Start the Vite development server:
+
+```bash
+npm run dev
+```
+
+The frontend will be available at:
+
+```text
+http://localhost:5173/
+```
 
 ---
 
-## 5. Local Setup & Running the Project
+## 🔐 Security & Configuration
 
-1. **Initialize the Oracle Database schema:**
-```bash
-sqlplus bookstore_user/your_secure_password@localhost:1521/XEPDB1 @database/schema_3nf.sql
-sqlplus bookstore_user/your_secure_password@localhost:1521/XEPDB1 @database/seed_data.sql
+Security and proper configuration are important aspects of the application.
 
+The project uses environment-based configuration to keep sensitive information outside the source code.
+
+Important configuration values include:
+
+| Variable | Description |
+|---|---|
+| `DJANGO_SECRET_KEY` | Django application secret key |
+| `DEBUG` | Enables or disables debug mode |
+| `ALLOWED_HOSTS` | Permitted backend hostnames |
+| `DATABASE_URL` | PostgreSQL connection URL |
+
+Frontend API configuration should also use an environment variable rather than hardcoded production or local URLs.
+
+For example:
+
+```env
+VITE_API_BASE_URL=http://127.0.0.1:8000
 ```
 
-
-* Verify that all sequences, primary keys, foreign keys, and check constraints compile without errors.
-
-
-2. **Configure environment and upload permissions:**
-```bash
-cp .env.example .env
-
-```
-
-
-* Update `.env` with your local Oracle credentials and ensure `public/uploads/` has write permissions for cover images and digital manuscripts.
-
-
-3. **Run the local PHP server (or place inside `htdocs` in XAMPP):**
-```bash
-php -S localhost:8000 -t public
-
-```
-
-
+Use the appropriate backend URL when deploying the frontend.
 
 ---
 
-## 6. Engineering Rules & Troubleshooting Notes for Developers
+## ☁️ Deployment
 
-* **Strict 3NF Integrity:** Never store derived totals (such as average ratings or total order amounts) as mutable columns without transactional sync; compute aggregates via queries/views or maintain them strictly inside atomic database transactions.
-* **Prepared Statements Only:** All queries interacting with Oracle Database must use bound parameters (`oci_bind_by_name` or PDO prepared statements) to prevent SQL injection and handle Arabic/English text safely.
-* **Historical Price Preservation:** Always copy the active edition price into `order_items.unit_price` at checkout so future price updates by an author never alter historical invoices or royalty calculations.
-* **Oracle Connection Troubleshooting:** If PHP throws `Call to undefined function oci_connect()`, verify that the Oracle Instant Client path is added to your system `PATH` and matches your PHP architecture (`x64` vs `x86`).
+The production architecture uses separate hosting for the frontend and backend, with Supabase providing managed PostgreSQL database hosting.
 
-```
+### Deployment Components
 
-```
+| Service | Role |
+|---|---|
+| Vercel | Frontend hosting |
+| Vercel | Django backend hosting |
+| Supabase | PostgreSQL database hosting |
+
+### Production Links
+
+- **Frontend:** [Beneficent — Live Application](https://beneficent-book-and-article-v2-kk6e3obyv.vercel.app/)
+- **Backend:** [Beneficent — Backend](https://plateform-backend-five.vercel.app/)
+
+*The backend root URL is not necessarily a user-facing page; API endpoints are accessed through their configured routes.*
+
+---
+
+## 🧪 Testing
+
+Testing is an important part of ensuring application reliability.
+
+Areas to validate include:
+
+- User registration and authentication.
+- Profile creation and updates.
+- Content creation and management.
+- Book and article information.
+- Purchase processing.
+- Wallet balance calculations.
+- Financial transaction records.
+- Frontend/backend API communication.
+- Database connectivity.
+
+---
+
+## 🔮 Future Improvements
+
+Potential areas for further development include:
+
+- Advanced content search and filtering.
+- Personalized content recommendations.
+- Enhanced creator analytics and sales reports.
+- Advanced wallet and financial reporting.
+- More comprehensive payment and payout integrations.
+- Improved content discovery and categorization.
+- Automated testing and CI/CD workflows.
+- Performance optimization and caching.
+- Enhanced administrative dashboards.
+
+---
+
+## 🤝 Contributing
+
+Contributions, suggestions, and feedback are welcome.
+
+If you would like to contribute:
+
+1. Fork the repository.
+2. Create a new feature branch.
+3. Implement your changes.
+4. Test your implementation.
+5. Submit a Pull Request with a clear description.
+
+---
+
+## 👨‍💻 Author
+
+**Project:** Beneficent — Book & Article Marketplace
+
+**Developer:** Ayham Al-Ayari
+
+**GitHub:** [Your GitHub Profile](YOUR_GITHUB_PROFILE_URL)
+
+---
+
+## 📄 License
+
+No open-source license has been specified yet.
+
+A license should be selected before distributing or accepting external reuse of the project.
+
+---
+
+<p align="center">
+  <strong>Beneficent</strong>
+  <br />
+  Making Knowledge Accessible. Empowering Content Creators.
+  <br /><br />
+  <em>Discover knowledge. Share ideas. Create value.</em>
+</p>
